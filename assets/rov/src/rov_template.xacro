@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Constants -->
+  <xacro:property name="deg2rad" value="0.0174532925"/>
+  <xacro:property name="deg90" value="1.570796327"/>
+  
+  <!-- Mass and Volume -->
+  <xacro:property name="mass" value="15"/>
+  <xacro:property name="volume" value="0.0144"/>
+  
+  
+  <!-- Calculate dimensions that maintain volume -->
+  <xacro:property name="box_x" value="${math.pow(volume, 1.0/3.0)}"/>
+  <xacro:property name="box_y" value="${math.pow(volume, 1.0/3.0)}"/>
+  <xacro:property name="box_z" value="${math.pow(volume, 1.0/3.0)}"/>
+  
+  <!-- Standard box inertia calculations -->
+  <xacro:property name="ixx" value="${(1.0/12.0) * mass * (box_y*box_y + box_z*box_z)}"/>
+  <xacro:property name="iyy" value="${(1.0/12.0) * mass * (box_x*box_x + box_z*box_z)}"/>
+  <xacro:property name="izz" value="${(1.0/12.0) * mass * (box_x*box_x + box_y*box_y)}"/>
+  
+  <xacro:macro name="rov_template" params="*gazebo inertial_reference_frame">
+
+    <!-- Plugins -->
+    <gazebo>
+      <plugin name='ignition::gazebo::systems::PosePublisher' 
+              filename='ignition-gazebo-pose-publisher-system'>
+        <publish_link_pose>true</publish_link_pose>
+        <publish_collision_pose>false</publish_collision_pose>
+        <publish_visual_pose>true</publish_visual_pose>
+        <publish_nested_model_pose>true</publish_nested_model_pose>
+      </plugin>
+    </gazebo>
+
+    <link name="template_link">
+      <inertial>
+        <origin xyz="0.04 0 0.1" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${ixx}" ixy="0.0" ixz="0.0"
+                 iyy="${iyy}" iyz="0.0"
+                 izz="${izz}"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0.04 0.06 0" rpy="${deg90} 0 ${deg90}"/>
+        <geometry>
+          <mesh filename="file:///home/jhsrobo/corews/src/rov_sim/assets/rov/src/rov.dae"/>
+        </geometry>
+      </visual>
+      
+      <collision>
+        <origin xyz="0.04 0 0.2" rpy="0 0 0"/>
+        <geometry><box size="${box_x} ${box_y} ${box_z}"/></geometry>
+      </collision>
+
+    </link>
+    
+    <!-- Damping must be inside the macro, after the link definition -->
+    <gazebo reference="template_link">
+      <!-- Friction coefficients -->
+      <mu1>20.0</mu1>
+      <mu2>20.0</mu2>
+      
+      <!-- Velocity decay for linear and angular damping -->
+      <velocity_decay>
+        <linear>100.0</linear>
+        <angular>199.0</angular>
+      </velocity_decay>
+    </gazebo>
+    
+  </xacro:macro>
+</robot>

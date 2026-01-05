@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rov">
+  
+  <!-- includes -->
+  <xacro:include filename="rov_template.xacro"/>
+
+  <xacro:rov_template
+  
+    inertial_reference_frame="template_link"> 
+    <gazebo></gazebo>
+
+  </xacro:rov_template>
+
+  <xacro:include filename="camera.xacro"/>
+  <xacro:camera_sensor parent_link="template_link"/>
+
+</robot>
